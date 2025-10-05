@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Poppins:wght@400;500&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at top, #2e1b47 0%, #0b0b25 100%);
+            color: #e8dff9;
+            margin: 0;
+            padding: 22px 20px 28px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            color: #f2c87c;
+            letter-spacing: 0.5px;
+            text-shadow: 0 0 6px rgba(255, 215, 128, 0.3);
+            margin: 6px 0 18px;
+        }
+
+        .form-group {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        label {
+            font-size: 13px;
+            display: block;
+            margin-bottom: 4px;
+            text-align: left;
+            color: #d9c3ff;
+        }
+
+        select {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            outline: none;
+            font-size: 14px;
+        }
+
+        select:focus {
+            border-color: #b694ff;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 14px;
+            padding: 10px 0;
+            background: linear-gradient(90deg, #6b4ad1, #9c6ef7);
+            color: #fff;
+            font-weight: 500;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(108, 72, 211, 0.3);
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 0 15px rgba(155, 120, 255, 0.5);
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: wait;
+        }
+
+        .horoscope-box {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 22px;
+            width: 100%;
+            text-align: left;
+            color: #dcd2f8;
+            box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.03);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .date {
+            font-family: 'Playfair Display', serif;
+            color: #f4cb88;
+            font-size: 15px;
+            margin-bottom: 6px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .loader {
+            margin-top: 14px;
+            color: #c8a8ff;
+            font-size: 13px;
+            animation: twinkle 1.2s infinite;
+        }
+
+        @keyframes twinkle {
+
+            0%,
+            100% {
+                opacity: 0.3;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <h2>✨ Today’s Horoscope</h2>
+
+    <div class="form-group">
+        <label for="sign">Zodiac Sign</label>
+        <select id="sign">
+            <option value="ARIES">Aries</option>
+            <option value="TAURUS">Taurus</option>
+            <option value="GEMINI">Gemini</option>
+            <option value="CANCER">Cancer</option>
+            <option value="LEO">Leo</option>
+            <option value="VIRGO">Virgo</option>
+            <option value="LIBRA">Libra</option>
+            <option value="SCORPIO">Scorpio</option>
+            <option value="SAGITTARIUS">Sagittarius</option>
+            <option value="CAPRICORN">Capricorn</option>
+            <option value="AQUARIUS">Aquarius</option>
+            <option value="PISCES">Pisces</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="period">Period</label>
+        <select id="period">
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+        </select>
+    </div>
+
+    <button id="getHoroscope">Read My Stars ✨</button>
+    <div class="loader" id="loader" style="display:none;">Consulting the cosmos...</div>
+
+    <div class="horoscope-box" id="result" style="display:none;">
+        <div class="date" id="date"></div>
+        <div id="horoscope"></div>
+    </div>
+
+    <script>
+        const btn = document.getElementById('getHoroscope');
+        const loader = document.getElementById('loader');
+        const result = document.getElementById('result');
+        const dateEl = document.getElementById('date');
+        const horoscopeEl = document.getElementById('horoscope');
+
+        btn.onclick = () => {
+            const sign = document.getElementById('sign').value;
+            const period = document.getElementById('period').value;
+
+            btn.disabled = true;
+            loader.style.display = 'block';
+            result.style.display = 'none';
+
+            parent.postMessage({ pluginMessage: { type: 'fetch-horoscope', sign, period } }, '*');
+        };
+
+        onmessage = (event) => {
+            const msg = event.data.pluginMessage;
+
+            if (msg.type === 'horoscope-result') {
+                const data = msg.data;
+                if (data.success && data.data) {
+                    dateEl.textContent = data.data.date;
+                    horoscopeEl.textContent = data.data.horoscope_data;
+                    result.style.display = 'block';
+                } else {
+                    horoscopeEl.textContent = "No horoscope data found.";
+                    result.style.display = 'block';
+                }
+                loader.style.display = 'none';
+                btn.disabled = false;
+            }
+
+            if (msg.type === 'horoscope-error') {
+                horoscopeEl.textContent = "Error: " + msg.error;
+                result.style.display = 'block';
+                loader.style.display = 'none';
+                btn.disabled = false;
+            }
+        };
+    </script>
+</body>
+
+</html>

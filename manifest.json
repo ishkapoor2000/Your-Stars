@@ -1,0 +1,19 @@
+{
+    "name": "Cute Horoscope Plugin",
+    "id": "1556552180087303017",
+    "api": "1.0.0",
+    "main": "code.js",
+    "ui": "ui.html",
+    "documentAccess": "dynamic-page",
+    "networkAccess": {
+		"allowedDomains": [
+			"https://horoscope-app-api.vercel.app",
+			"https://cors-anywhere.com/",
+			"*"
+		],
+		"reasoning": "The plugin needs to load externally hosted horoscope data."
+	},
+    "editorType": [
+        "figma"
+    ]
+}
